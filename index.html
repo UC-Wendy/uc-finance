@@ -2,13 +2,40 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    (function () {
+      var TARGET = "https://script.google.com/a/macros/uccapital.com.tw/s/AKfycbxFjoaopkvXYdBvKuN5rVgUrp3KLXH1oCtzYPw4WlI3M1guqi4rBZx9YR-LORTfnnXiDg/exec";
+      var standalone = window.navigator.standalone === true ||
+        (typeof matchMedia === "function" && matchMedia("(display-mode: standalone)").matches);
+      if (standalone) location.replace(TARGET);
+    })();
+  </script>
+  <script>
+    (function () {
+      var ua = navigator.userAgent || "";
+      var inApp = /Line\//i.test(ua) || /FBAN|FBAV|Instagram/i.test(ua);
+      var iOS = /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var android = /Android/i.test(ua);
+      var root = document.documentElement;
+      if (inApp) root.classList.add("is-inapp");
+      if (iOS) root.classList.add("is-ios");
+      else if (android) root.classList.add("is-android");
+      else root.classList.add("is-desktop");
+    })();
+  </script>
   <title>優式資本｜財務 WENDY</title>
   <meta name="description" content="優式資本財務儀表板，請以公司 Google 帳號登入。">
   <meta name="theme-color" content="#006DB9">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="財務 WENDY">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="優式資本｜財務 WENDY">
@@ -26,7 +53,6 @@
   <meta name="twitter:description" content="優式資本財務儀表板，請以公司 Google 帳號登入。">
   <meta name="twitter:image" content="https://uc-wendy.github.io/uc-finance/og.png">
 
-
   <style>
     html, body {
       margin: 0;
@@ -36,50 +62,384 @@
       color: #fff;
       font-family: "Noto Sans TC", "PingFang TC", "Hiragino Sans TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
       -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
     }
     body {
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
       box-sizing: border-box;
-      padding: 32px 24px;
+      padding: 28px 20px calc(36px + env(safe-area-inset-bottom));
+    }
+    .wrap {
+      width: min(100%, 440px);
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
     }
     img.logo {
-      width: min(280px, 72vw);
+      width: min(168px, 46vw);
       height: auto;
       display: block;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 16px 0 0;
+      font-size: clamp(22px, 6.6vw, 28px);
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0.03em;
+    }
+    p.lead {
+      margin: 12px 0 0;
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.94);
+    }
+    .inapp, .ios, .android, .desktop, .bounce {
+      display: none;
+    }
+    html.is-inapp .inapp { display: block; }
+    html.is-ios .ios { display: block; }
+    html.is-android .android { display: block; }
+    html.is-desktop .desktop { display: block; }
+    html:not(.is-ios):not(.is-android):not(.is-desktop) .desktop { display: block; }
+    html.is-ios:not(.is-inapp) .bounce { display: grid; }
+    html.is-ios:not(.is-inapp) body {
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    .inapp {
+      margin-top: 26px;
+      text-align: center;
     }
     a.btn {
-      display: inline-block;
-      margin-top: 28px;
-      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 18px;
       background: #fff;
       color: #006DB9;
       text-decoration: none;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border-radius: 14px;
+      line-height: 1.35;
+      box-shadow: 0 10px 24px rgba(0, 36, 72, 0.22);
+    }
+    p.fallback {
+      margin: 14px 0 0;
       font-size: 16px;
+      font-weight: 500;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    ol.steps {
+      list-style: none;
+      margin: 22px 0 0;
+      padding: 0;
+    }
+    ol.steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 0 0 12px;
+      padding: 16px 16px;
+      background: #fff;
+      color: #10283c;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0, 30, 70, 0.16);
+    }
+    .num {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      margin-top: 2px;
+      border-radius: 50%;
+      background: #006DB9;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 32px;
+      text-align: center;
+    }
+    .copy {
+      flex: 1;
+      min-width: 0;
+    }
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .icon {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      color: #006DB9;
+    }
+    ol.steps p {
+      margin: 0;
+      font-size: 19px;
       font-weight: 600;
-      letter-spacing: 0.06em;
-      border-radius: 8px;
+      line-height: 1.45;
+      letter-spacing: 0.01em;
+    }
+    .keep { white-space: nowrap; }
+    .mock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 96px;
+      margin-top: 12px;
+      padding: 12px 8px 8px;
+      background: #e8f2fa;
+      border-radius: 16px;
+    }
+    .mock img {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      box-shadow: 0 6px 14px rgba(0, 60, 110, 0.18);
+    }
+    .mock span {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0;
+      color: #1a2c3d;
+    }
+    .desktop h2 {
+      margin: 26px 0 10px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .desktop ol {
+      margin: 0;
+      padding: 14px 18px 14px 38px;
+      background: #fff;
+      color: #10283c;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 30, 70, 0.16);
+    }
+    .desktop li {
+      margin: 8px 0;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    footer {
+      margin-top: 8px;
+      text-align: center;
+    }
+    a.enter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 20px;
+      padding: 10px 16px;
+      min-height: 44px;
+      box-sizing: border-box;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 999px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
       line-height: 1.4;
+      letter-spacing: 0.02em;
     }
     p.hint {
-      margin: 16px 0 0;
-      font-size: 13px;
+      margin: 10px 0 0;
+      font-size: 14px;
       font-weight: 400;
-      letter-spacing: 0.04em;
-      color: rgba(255, 255, 255, 0.92);
+      line-height: 1.5;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    a:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+    .bounce {
+      position: fixed;
+      left: 50%;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 5;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: nudge 1.8s ease-in-out infinite;
+    }
+    .bounce svg {
+      width: 28px;
+      height: 28px;
+    }
+    @keyframes nudge {
+      0%, 100% { transform: translate(-50%, 0); opacity: 0.95; }
+      50% { transform: translate(-50%, 8px); opacity: 0.55; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bounce { animation: none; }
     }
   </style>
 </head>
 <body>
-  <img class="logo" src="logo.png" width="251" height="252" alt="優式資本｜財務 WENDY">
-  <a class="btn" href="https://script.google.com/a/macros/uccapital.com.tw/s/AKfycbxFjoaopkvXYdBvKuN5rVgUrp3KLXH1oCtzYPw4WlI3M1guqi4rBZx9YR-LORTfnnXiDg/exec">進入財務網頁</a>
-  <p class="hint">請以公司 Google 帳號登入</p>
+  <div class="wrap">
+    <header>
+      <img class="logo" src="logo.png" width="251" height="252" alt="">
+      <h1>優式資本｜財務 WENDY</h1>
+      <p class="lead">把財務網頁放到 iPhone 桌面，<br>以後一點就看到最新版</p>
+    </header>
+
+    <section class="inapp" aria-label="步驟 0">
+      <a class="btn" href="?openExternalBrowser=1">先用 Safari 打開</a>
+      <p class="fallback">或點右下角 ⋯ → 以瀏覽器開啟</p>
+    </section>
+
+    <ol class="steps ios">
+      <li>
+        <span class="num">1</span>
+        <div class="copy">
+          <div class="line">
+            <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M24 8v15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M16.2 15.2 24 7.4l7.8 7.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 21.5h-1.2A3.8 3.8 0 0 0 11 25.3v13.2A3.8 3.8 0 0 0 14.8 42.3h18.4a3.8 3.8 0 0 0 3.8-3.8V25.3a3.8 3.8 0 0 0-3.8-3.8H32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p>點下方的<span class="keep">「分享」</span>按鈕</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <span class="num">2</span>
+        <div class="copy">
+          <div class="line">
+            <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="9" y="9" width="30" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="2.6"/>
+              <path d="M24 17.5v13M17.5 24h13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <p>往下滑，點<span class="keep">「加入主畫面」</span></p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <span class="num">3</span>
+        <div class="copy">
+          <div class="line">
+            <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="8" y="12" width="32" height="25" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/>
+              <rect x="25.5" y="16.2" width="10.5" height="7" rx="2" fill="currentColor"/>
+            </svg>
+            <p>右上角點<span class="keep">「新增」</span></p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <span class="num">4</span>
+        <div class="copy">
+          <p>桌面出現<span class="keep">「財務 WENDY」</span><br>圖示，以後點它就好</p>
+          <div class="mock">
+            <img src="apple-touch-icon.png" width="180" height="180" alt="">
+            <span>財務 WENDY</span>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+    <ol class="steps android">
+      <li>
+        <span class="num">1</span>
+        <div class="copy">
+          <div class="line">
+            <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="12" r="2.7" fill="currentColor"/>
+              <circle cx="24" cy="24" r="2.7" fill="currentColor"/>
+              <circle cx="24" cy="36" r="2.7" fill="currentColor"/>
+            </svg>
+            <p>右上角 ⋮</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <span class="num">2</span>
+        <div class="copy">
+          <div class="line">
+            <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="9" y="9" width="30" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="2.6"/>
+              <path d="M24 17.5v13M17.5 24h13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <p><span class="keep">「加到主畫面」</span></p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <span class="num">3</span>
+        <div class="copy">
+          <div class="line">
+            <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="8" y="12" width="32" height="25" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/>
+              <rect x="25.5" y="16.2" width="10.5" height="7" rx="2" fill="currentColor"/>
+            </svg>
+            <p><span class="keep">「新增」</span></p>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+    <section class="desktop" aria-label="電腦上看的簡短說明">
+      <h2>iPhone</h2>
+      <ol>
+        <li>點下方「分享」</li>
+        <li>點「加入主畫面」</li>
+        <li>右上角點「新增」</li>
+        <li>之後點桌面的「財務 WENDY」</li>
+      </ol>
+      <h2>Android</h2>
+      <ol>
+        <li>右上角 ⋮</li>
+        <li>「加到主畫面」</li>
+        <li>「新增」</li>
+      </ol>
+    </section>
+
+    <footer>
+      <a class="enter" href="https://script.google.com/a/macros/uccapital.com.tw/s/AKfycbxFjoaopkvXYdBvKuN5rVgUrp3KLXH1oCtzYPw4WlI3M1guqi4rBZx9YR-LORTfnnXiDg/exec">先不安裝，直接進入財務網頁</a>
+      <p class="hint">首次開啟請以公司 Google 帳號登入</p>
+    </footer>
+  </div>
+  <div class="bounce" aria-hidden="true">
+    <svg viewBox="0 0 48 48">
+      <path d="M14 18.5 24 28.5 34 18.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
   <script>
-    location.replace("https://script.google.com/a/macros/uccapital.com.tw/s/AKfycbxFjoaopkvXYdBvKuN5rVgUrp3KLXH1oCtzYPw4WlI3M1guqi4rBZx9YR-LORTfnnXiDg/exec");
+    (function () {
+      var arrow = document.querySelector(".bounce");
+      var footer = document.querySelector("footer");
+      if (!arrow || !footer) return;
+      function check() {
+        if (getComputedStyle(arrow).display === "none") return;
+        var f = footer.getBoundingClientRect();
+        var a = arrow.getBoundingClientRect();
+        var hit = f.top < a.bottom + 8 && f.bottom > a.top;
+        arrow.style.visibility = hit ? "hidden" : "";
+      }
+      check();
+      addEventListener("scroll", check, { passive: true });
+      addEventListener("resize", check);
+    })();
   </script>
 </body>
 </html>
